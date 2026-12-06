@@ -1,0 +1,41 @@
+name: Build AutoJB4 for ESP32-S2
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install ESP-IDF v6.0.2 (esp32s2)
+        run: |
+          echo "IDF_PATH=$RUNNER_TEMP/esp-idf" >> "$GITHUB_ENV"
+          echo "IDF_TOOLS_PATH=$RUNNER_TEMP/espressif" >> "$GITHUB_ENV"
+          export IDF_PATH="$RUNNER_TEMP/esp-idf"
+          export IDF_TOOLS_PATH="$RUNNER_TEMP/espressif"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-venv libusb-1.0-0 ccache
+          git clone --depth 1 --branch v6.0.2 --recurse-submodules --shallow-submodules https://github.com/espressif/esp-idf.git "$IDF_PATH"
+          "$IDF_PATH/install.sh" esp32s2
+
+      - name: Set target and build ESP32-S2 firmware
+        run: |
+          . "$IDF_PATH/export.sh"
+          idf.py -C src/firmware -B build/firmware set-target esp32s2
+          idf.py -C src/firmware -B build/firmware build
+
+      - name: Upload ESP32-S2 binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: autojb4-esp32s2
+          if-no-files-found: error
+          path: |
+            build/firmware/bootloader/bootloader.bin
+            build/firmware/partition_table/partition-table.bin
+            build/firmware/autojb4.bin

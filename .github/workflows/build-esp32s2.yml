@@ -1,5 +1,9 @@
 name: Build AutoJB4 for ESP32-S2
 
+"$IDF_PATH/install.sh" esp32s2
+. "$IDF_PATH/export.sh"
+idf.py -C src/firmware -B build/firmware set-target esp32s2
+idf.py -C src/firmware -B build/firmware build
 on:
   workflow_dispatch:
 

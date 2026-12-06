@@ -1,0 +1,29 @@
+name: Build AutoJB4 for ESP32-S2
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: espressif/idf:latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set target and build for ESP32-S2
+        run: |
+          idf.py -C src/firmware -B build/firmware set-target esp32s2
+          idf.py -C src/firmware -B build/firmware build
+
+      - name: Upload ESP32-S2 binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: autojb4-esp32s2-bins
+          path: |
+            build/firmware/bootloader/bootloader.bin
+            build/firmware/partition_table/partition-table.bin
+            build/firmware/autojb4.bin
+            
